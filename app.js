@@ -173,5 +173,44 @@
   function stopUpdTimer() { if (updTimer) { clearInterval(updTimer); updTimer = null; } }
   document.getElementById('updPrev').addEventListener('click', function () { showUpdate(updIdx - 1); startUpdTimer(); });
   document.getElementById('updNext').addEventListener('click', function () { showUpdate(updIdx + 1); startUpdTimer(); });
+  /* ---------- السلايدر الرئيسي ---------- */
+  var heroTrack = document.getElementById('heroTrack');
+  var heroSlides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+  var heroDotsBox = document.getElementById('heroDots');
+  var heroIdx = 0, heroTimer = null;
+  function showHero(i) {
+    if (!heroSlides.length || !heroTrack) { return; }
+    heroIdx = (i + heroSlides.length) % heroSlides.length;
+    heroTrack.style.transform = 'translateX(' + (heroIdx * 100) + '%)';
+    if (heroDotsBox) {
+      Array.prototype.forEach.call(heroDotsBox.children, function (d, j) {
+        d.classList.toggle('active', j === heroIdx);
+        d.setAttribute('aria-selected', j === heroIdx ? 'true' : 'false');
+      });
+    }
+  }
+  function startHeroTimer() {
+    stopHeroTimer();
+    heroTimer = setInterval(function () { showHero(heroIdx + 1); }, 5000);
+  }
+  function stopHeroTimer() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
+  if (heroSlides.length && heroTrack && heroDotsBox) {
+    heroSlides.forEach(function (s, j) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'hero-dot' + (j === 0 ? ' active' : '');
+      d.setAttribute('aria-label', 'الشريحة ' + (j + 1));
+      d.addEventListener('click', function () { showHero(j); startHeroTimer(); });
+      heroDotsBox.appendChild(d);
+    });
+    document.getElementById('heroPrev').addEventListener('click', function () { showHero(heroIdx - 1); startHeroTimer(); });
+    document.getElementById('heroNext').addEventListener('click', function () { showHero(heroIdx + 1); startHeroTimer(); });
+    var heroSlider = document.getElementById('heroSlider');
+    heroSlider.addEventListener('mouseenter', stopHeroTimer);
+    heroSlider.addEventListener('mouseleave', startHeroTimer);
+    showHero(0);
+    startHeroTimer();
+  }
+
   startUpdTimer();
 })();

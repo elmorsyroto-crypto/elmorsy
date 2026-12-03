@@ -17,7 +17,7 @@
 <header class="site-header">
   <div class="container header-top">
     <a class="logo" href="#top" aria-label="مكتبة الدروس الإسلامية — الرئيسية">
-      <span class="logo-mark" aria-hidden="true">م</span>
+      <span class="logo-mark" aria-hidden="true"><img src="assets/logo.jpg" alt=""/></span>
       <span class="logo-text">
         <strong>مكتبة الدروس الإسلامية</strong>
         <small>تفسير • فتاوى • كتب • مرئيات</small>
@@ -76,6 +76,38 @@
       <p>باب خاص يجمع الأسئلة الشائعة عن الصيام وأحكام المرأة المسلمة في رمضان، مع إجابات موجزة مبنية على الأدلة.</p>
       <a class="read-more" href="#fatwas">اقرأ المزيد ←</a>
     </article>
+  </section>
+
+  <!-- ======================= السلايدر الرئيسي ======================= -->
+  <section class="hero container" aria-label="أبرز الدروس">
+    <div class="hero-slider" id="heroSlider">
+      <div class="hero-track" id="heroTrack">
+        <article class="hero-slide" style="background-image:url(assets/hero-1.jpg)">
+          <div class="hero-overlay">
+            <h2>تفسير القرآن الكريم كاملًا</h2>
+            <p>مجالس تفسير ميسّرة للقرآن الكريم كاملًا، سورة بعد سورة، بأسلوب واضح يقرّب معاني الآيات.</p>
+            <a class="btn hero-btn" href="#tafsir">ابدأ المشاهدة ←</a>
+          </div>
+        </article>
+        <article class="hero-slide" style="background-image:url(assets/hero-2.jpg)">
+          <div class="hero-overlay">
+            <h2>مفاتيح الدعاء وأسباب الإجابة</h2>
+            <p>شرح لأسباب إجابة الدعاء وموانعها، مع آداب الدعاء وأوقاته الفاضلة.</p>
+            <a class="btn hero-btn" href="#videos">شاهد الدرس ←</a>
+          </div>
+        </article>
+        <article class="hero-slide" style="background-image:url(assets/hero-3.jpg)">
+          <div class="hero-overlay">
+            <h2>كتاب أذكار اليوم والليلة</h2>
+            <p>مجموعة مختارة من الأذكار الصحيحة لأذكار الصباح والمساء، مرتبة ومشروحة باختصار.</p>
+            <a class="btn hero-btn" href="#books">تصفح الكتاب ←</a>
+          </div>
+        </article>
+      </div>
+      <button id="heroPrev" class="hero-arrow hero-prev" aria-label="السابق">‹</button>
+      <button id="heroNext" class="hero-arrow hero-next" aria-label="التالي">›</button>
+      <div class="hero-dots" id="heroDots" role="tablist" aria-label="شرائح العرض"></div>
+    </div>
   </section>
 
   <!-- ======================= مواقيت الصلاة (نموذج) ======================= -->
@@ -177,46 +209,46 @@
   <section id="videos" class="videos container">
     <div class="section-head"><span class="section-icon">🎥</span><h2>أحدث المرئيات</h2><a class="view-all" href="#videos">عرض الكل ←</a></div>
     <div class="video-cats">
-      <button class="cat-tile" data-cat="السير والتزكية">▶ السير والتزكية</button>
-      <button class="cat-tile" data-cat="العقيدة الإسلامية">▶ العقيدة الإسلامية</button>
-      <button class="cat-tile" data-cat="الفقه وأصوله">▶ الفقه وأصوله</button>
-      <button class="cat-tile" data-cat="الناسخ والمنسوخ">▶ الناسخ والمنسوخ في السنة النبوية</button>
-      <button class="cat-tile" data-cat="بودكاست">▶ بودكاست</button>
-      <button class="cat-tile" data-cat="تفسير القرآن الكريم">▶ تفسير القرآن الكريم</button>
-      <button class="cat-tile" data-cat="شرح البخاري">▶ شرح البخاري</button>
-      <button class="cat-tile" data-cat="شروح الأحاديث">▶ شروح الأحاديث</button>
+      <button class="cat-tile" data-cat="السير والتزكية" style="background-image:url(assets/thumb-1.jpg)"><span>▶ السير والتزكية</span></button>
+      <button class="cat-tile" data-cat="العقيدة الإسلامية" style="background-image:url(assets/thumb-2.jpg)"><span>▶ العقيدة الإسلامية</span></button>
+      <button class="cat-tile" data-cat="الفقه وأصوله" style="background-image:url(assets/thumb-3.jpg)"><span>▶ الفقه وأصوله</span></button>
+      <button class="cat-tile" data-cat="الناسخ والمنسوخ" style="background-image:url(assets/thumb-4.jpg)"><span>▶ الناسخ والمنسوخ في السنة النبوية</span></button>
+      <button class="cat-tile" data-cat="بودكاست" style="background-image:url(assets/thumb-5.jpg)"><span>▶ بودكاست</span></button>
+      <button class="cat-tile" data-cat="تفسير القرآن الكريم" style="background-image:url(assets/thumb-6.jpg)"><span>▶ تفسير القرآن الكريم</span></button>
+      <button class="cat-tile" data-cat="شرح البخاري" style="background-image:url(assets/thumb-7.jpg)"><span>▶ شرح البخاري</span></button>
+      <button class="cat-tile" data-cat="شروح الأحاديث" style="background-image:url(assets/thumb-8.jpg)"><span>▶ شروح الأحاديث</span></button>
     </div>
     <div class="video-grid" id="videoGrid">
       <article class="video-card" data-title="العلم والإيمان: كيف يثمر الإيمان عملا صالحا" data-type="مرئي" data-cat="بودكاست" data-desc="حوار حول أثر الإيمان في حياة المسلم: كيف يتحول العلم بالله إلى عمل صالح وسلوك مستقيم.">
-        <div class="thumb thumb-1"><span class="play">▶</span><span class="dur">42:10</span></div>
+        <div class="thumb"><img src="assets/thumb-1.jpg" alt="العلم والإيمان: كيف يُثمر الإيمان عملًا صالحًا"/><span class="play">▶</span><span class="dur">42:10</span></div>
         <h3>العلم والإيمان: كيف يُثمر الإيمان عملًا صالحًا</h3>
       </article>
       <article class="video-card" data-title="مفاتيح الدعاء وأسباب الإجابة" data-type="مرئي" data-cat="بودكاست" data-desc="شرح لأسباب إجابة الدعاء وموانعها، مع آداب الدعاء وأوقاته الفاضلة.">
-        <div class="thumb thumb-2"><span class="play">▶</span><span class="dur">38:24</span></div>
+        <div class="thumb"><img src="assets/thumb-2.jpg" alt="مفاتيح الدعاء وأسباب الإجابة"/><span class="play">▶</span><span class="dur">38:24</span></div>
         <h3>مفاتيح الدعاء وأسباب الإجابة</h3>
       </article>
       <article class="video-card" data-title="آية الدعاء: وقال ربكم ادعوني أستجب لكم" data-type="مرئي" data-cat="تفسير القرآن الكريم" data-desc="تفسير آية الدعاء من سورة غافر، وبيان وعد الله بالاستجابة وشروطها.">
-        <div class="thumb thumb-3"><span class="play">▶</span><span class="dur">25:47</span></div>
+        <div class="thumb"><img src="assets/thumb-3.jpg" alt="آية الدعاء: وقال ربكم ادعوني أستجب لكم"/><span class="play">▶</span><span class="dur">25:47</span></div>
         <h3>آية الدعاء: ﴿وقال ربكم ادعوني أستجب لكم﴾</h3>
       </article>
       <article class="video-card" data-title="قصة موسى في مدين: دروس وعبر" data-type="مرئي" data-cat="السير والتزكية" data-desc="من قصة موسى عليه السلام في مدين: الصبر، وحسن الظن بالله، وجزاء الإحسان.">
-        <div class="thumb thumb-4"><span class="play">▶</span><span class="dur">51:03</span></div>
+        <div class="thumb"><img src="assets/thumb-4.jpg" alt="قصة موسى في مدين: دروس وعبر"/><span class="play">▶</span><span class="dur">51:03</span></div>
         <h3>قصة موسى في مدين: دروس وعبر</h3>
       </article>
       <article class="video-card" data-title="ماذا نفعل في زمن الفتن؟" data-type="مرئي" data-cat="العقيدة الإسلامية" data-desc="كيف يثبت المسلم على دينه في زمن الفتن: التمسك بالكتاب والسنة ولزوم جماعة المسلمين.">
-        <div class="thumb thumb-5"><span class="play">▶</span><span class="dur">33:19</span></div>
+        <div class="thumb"><img src="assets/thumb-5.jpg" alt="ماذا نفعل في زمن الفتن؟"/><span class="play">▶</span><span class="dur">33:19</span></div>
         <h3>ماذا نفعل في زمن الفتن؟</h3>
       </article>
       <article class="video-card" data-title="خذلان الشيطان للإنسان" data-type="مرئي" data-cat="السير والتزكية" data-desc="كيف يتبرأ الشيطان من أتباعه يوم القيامة، وسبل النجاة من وساوسه وحبائله.">
-        <div class="thumb thumb-6"><span class="play">▶</span><span class="dur">29:56</span></div>
+        <div class="thumb"><img src="assets/thumb-6.jpg" alt="خذلان الشيطان للإنسان"/><span class="play">▶</span><span class="dur">29:56</span></div>
         <h3>خذلان الشيطان للإنسان</h3>
       </article>
       <article class="video-card" data-title="فقه المناسبات والأعياد" data-type="مرئي" data-cat="الفقه وأصوله" data-desc="أحكام المناسبات والأعياد: ما يشرع فيها وما لا يشرع، وآداب الاحتفال المشروع.">
-        <div class="thumb thumb-7"><span class="play">▶</span><span class="dur">44:41</span></div>
+        <div class="thumb"><img src="assets/thumb-7.jpg" alt="فقه المناسبات والأعياد"/><span class="play">▶</span><span class="dur">44:41</span></div>
         <h3>فقه المناسبات والأعياد</h3>
       </article>
       <article class="video-card" data-title="آيات الأحكام في القرآن" data-type="مرئي" data-cat="تفسير القرآن الكريم" data-desc="جولة في آيات الأحكام: كيف استنبط الفقهاء أحكام العبادات والمعاملات من كتاب الله.">
-        <div class="thumb thumb-8"><span class="play">▶</span><span class="dur">47:12</span></div>
+        <div class="thumb"><img src="assets/thumb-8.jpg" alt="آيات الأحكام في القرآن"/><span class="play">▶</span><span class="dur">47:12</span></div>
         <h3>آيات الأحكام في القرآن</h3>
       </article>
     </div>
@@ -227,27 +259,27 @@
     <div class="section-head"><span class="section-icon">📚</span><h2>آخر الإصدارات</h2><a class="view-all" href="#books">عرض الكل ←</a></div>
     <div class="book-grid" id="bookGrid">
       <article class="book-card" data-title="تفسير سورة المائدة — تفسير ميسر" data-type="كتاب" data-cat="التفسير" data-desc="تفسير ميسّر لسورة المائدة: معاني الآيات وأحكامها، بأسلوب واضح يناسب القارئ العام وطالب العلم.">
-        <div class="book-cover cover-1"><span>تفسير<br/>سورة المائدة</span></div>
+        <div class="book-cover"><img src="assets/cover-1.jpg" alt="غلاف كتاب تفسير سورة المائدة"/><span>تفسير<br/>سورة المائدة</span></div>
         <h3>تفسير سورة المائدة — تفسير ميسّر</h3>
         <span class="badge-new">جديد</span>
       </article>
       <article class="book-card" data-title="تفسير سورة النساء — تفسير ميسر" data-type="كتاب" data-cat="التفسير" data-desc="تفسير ميسّر لسورة النساء: آيات الأسرة والمواريث وأحكامها، مع بيان وجوه الإعجاز والهداية.">
-        <div class="book-cover cover-2"><span>تفسير<br/>سورة النساء</span></div>
+        <div class="book-cover"><img src="assets/cover-2.jpg" alt="غلاف كتاب تفسير سورة النساء"/><span>تفسير<br/>سورة النساء</span></div>
         <h3>تفسير سورة النساء — تفسير ميسّر</h3>
         <span class="badge-new">جديد</span>
       </article>
       <article class="book-card" data-title="تفسير سورة البقرة — تفسير ميسر" data-type="كتاب" data-cat="التفسير" data-desc="تفسير ميسّر لسورة البقرة، أطول سور القرآن: معانيها وأحكامها وقصصها، في عرض مبسّط.">
-        <div class="book-cover cover-3"><span>تفسير<br/>سورة البقرة</span></div>
+        <div class="book-cover"><img src="assets/cover-3.jpg" alt="غلاف كتاب تفسير سورة البقرة"/><span>تفسير<br/>سورة البقرة</span></div>
         <h3>تفسير سورة البقرة — تفسير ميسّر</h3>
         <span class="badge-new">جديد</span>
       </article>
       <article class="book-card" data-title="فتاوى مهمة لنساء الأمة — الجزء الثاني" data-type="كتاب" data-cat="الفتاوى" data-desc="الجزء الثاني من مجموعة فتاوى مختارة تهم المرأة المسلمة في العبادات والأسرة والحياة اليومية.">
-        <div class="book-cover cover-4"><span>فتاوى مهمة<br/>لنساء الأمة<br/>ج 2</span></div>
+        <div class="book-cover"><img src="assets/cover-4.jpg" alt="غلاف كتاب فتاوى مهمة لنساء الأمة — الجزء الثاني"/><span>فتاوى مهمة<br/>لنساء الأمة<br/>ج 2</span></div>
         <h3>فتاوى مهمة لنساء الأمة — الجزء الثاني</h3>
         <span class="badge-new">جديد</span>
       </article>
       <article class="book-card" data-title="فتاوى مهمة لنساء الأمة — الجزء الأول" data-type="كتاب" data-cat="الفتاوى" data-desc="الجزء الأول من مجموعة فتاوى مختارة تهم المرأة المسلمة في العبادات والأسرة والحياة اليومية.">
-        <div class="book-cover cover-5"><span>فتاوى مهمة<br/>لنساء الأمة<br/>ج 1</span></div>
+        <div class="book-cover"><img src="assets/cover-5.jpg" alt="غلاف كتاب فتاوى مهمة لنساء الأمة — الجزء الأول"/><span>فتاوى مهمة<br/>لنساء الأمة<br/>ج 1</span></div>
         <h3>فتاوى مهمة لنساء الأمة — الجزء الأول</h3>
         <span class="badge-new">جديد</span>
       </article>
