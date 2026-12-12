@@ -115,6 +115,9 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
   <div class="lib-grid">
    <div class="lib-card" id="libPres1"><div class="t">Infratemporal Fossa</div>
    <div class="s">Definition and Boundaries</div></div>
+   <div class="lib-card" id="uploadCard" style="background:#00838f">
+   <div class="t">⬆ رفع عرض</div><div class="s">ملف العرض HTML</div></div>
+   <input type="file" id="uploadInput" accept=".html,.json" style="display:none">
   </div>
  </div>
 <div style="display:none"><div class="card"><h3>بيانات العرض</h3>
@@ -422,6 +425,33 @@ document.querySelectorAll('.box').forEach((b,i)=>{if(i%2)b.classList.add('alt');
 const _buildStates=buildStates;buildStates=function(){_buildStates();
  document.querySelectorAll('.chip').forEach((c,i)=>c.classList.add('s'+(i%5)));
  document.querySelectorAll('.box').forEach((b,i)=>{if(i%2)b.classList.add('alt');});};
+/* upload presentations */
+function libCard(data,idx){const d=document.createElement('div');d.className='lib-card';
+ d.innerHTML='<div class="t"></div><div class="s"></div>';
+ d.querySelector('.t').textContent=data.title||'عرض';
+ d.querySelector('.s').textContent=data.sub||'';
+ d.addEventListener('click',()=>startPresent(data));
+ if(idx!==undefined){const del=document.createElement('button');del.textContent='حذف';
+  del.style.cssText='margin-top:12px;background:#e63946;color:#fff;border:none;border-radius:8px;padding:4px 16px;font-family:inherit;cursor:pointer';
+  del.addEventListener('click',e=>{e.stopPropagation();
+   const arr=JSON.parse(localStorage.getItem('tmLib')||'[]');arr.splice(idx,1);
+   localStorage.setItem('tmLib',JSON.stringify(arr));location.reload();});
+  d.appendChild(document.createElement('br'));d.appendChild(del);}
+ document.querySelector('.lib-grid').appendChild(d);}
+try{JSON.parse(localStorage.getItem('tmLib')||'[]').forEach((d,i)=>libCard(d,i));}catch(e){}
+$('uploadCard').addEventListener('click',()=>$('uploadInput').click());
+$('uploadInput').addEventListener('change',()=>{
+ const f=$('uploadInput').files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{
+  let data=null;const txt=r.result;
+  try{data=JSON.parse(txt);}catch(e){
+   const m=txt.match(/window\.PRESET=([\s\S]*?);<\/script>/);
+   if(m){try{data=JSON.parse(m[1]);}catch(e2){}}}
+  if(!data||!data.sections){alert('الملف ده مش ملف عرض بطريقة مرسي');return;}
+  try{const arr=JSON.parse(localStorage.getItem('tmLib')||'[]');arr.push(data);
+   localStorage.setItem('tmLib',JSON.stringify(arr));}catch(e){}
+  startPresent(data);};
+ r.readAsText(f);});
 /* presentation themes */
 const THEMES=[
  {name:'بنفسجي',band:'#7b2cbf',label:'#00838f',bg:'#dcd2f7',line:'#c4bae2',chips:['#d81159','#9d4edd','#0a9d3c','#4ea8de','#ff7b00','#00838f','#e63946','#7b2cbf']},
