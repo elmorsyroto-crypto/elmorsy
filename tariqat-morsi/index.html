@@ -107,15 +107,15 @@ body{padding:0;background:#eef0f6;background-image:none}
 #sidebar a.on{background:#5b3df0;color:#fff}
 #main{flex:1;padding:0 34px 50px;min-width:0}
 #topbar{display:flex;align-items:center;gap:20px;padding:24px 0 20px;border-bottom:1px solid #e3e6f0}
-#topbar h1{font-size:34px;color:#1d2130;flex:none}
+#topbar h1{font-size:28px;color:#1d2130;flex:none}
 #search{flex:1;max-width:420px;margin-inline-start:auto;position:relative}
 #search input{width:100%;padding:12px 44px 12px 16px;border:1px solid #dfe3ee;border-radius:12px;
  font-family:inherit;font-size:18px;background:#fff}
 #search span{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:#8a90a6}
 #avatar{width:46px;height:46px;border-radius:50%;background:#5b3df0;color:#fff;flex:none;
  display:flex;align-items:center;justify-content:center;font-size:22px}
-#dropzone{margin-top:30px;border:2px dashed #cfd4e6;border-radius:20px;background:#fff;
- padding:64px 20px;text-align:center;cursor:pointer;transition:.2s}
+#dropzone{margin-top:24px;border:2px dashed #cfd4e6;border-radius:20px;background:#fff;
+ padding:40px 20px;text-align:center;cursor:pointer;transition:.2s}
 #dropzone:hover,#dropzone.over{border-color:#5b3df0;background:#f4f1ff}
 #dropzone .cloud{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:#f0f1f7;
  display:flex;align-items:center;justify-content:center;font-size:40px;color:#33384d}
@@ -464,7 +464,7 @@ $('libPres1').addEventListener('click',()=>startPresent(PRES1));
 $('tbPen').innerHTML=ICONS.pen;$('tbShapes').innerHTML=ICONS.shapes;$('tbClear').innerHTML=ICONS.clear;
 $('tbEraser').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 15.5 13.5 5a1.8 1.8 0 0 1 2.6 0l3.4 3.4a1.8 1.8 0 0 1 0 2.6L13 18H8.5L5 15.5Z"/><path d="M4 21h16"/></svg>';
 let zoom=1,panX=0,panY=0;
-function applyTransform(){const s=Math.min(innerWidth/1280,innerHeight/720)*zoom;
+function applyTransform(){const s=Math.min((innerWidth-24)/1280,(innerHeight-110)/720)*zoom;
  $('stage').style.transform='translate('+panX+'px,'+panY+'px) scale('+s+')';}
 fit=function(){applyTransform();};
 function setZoom(z){zoom=Math.max(0.5,Math.min(3,z));if(zoom===1){panX=0;panY=0;}applyTransform();}
@@ -531,13 +531,29 @@ $('uploadInput').addEventListener('change',()=>{
  const r=new FileReader();r.onload=()=>{
   let data=null;const txt=r.result;
   try{data=JSON.parse(txt);}catch(e){
-   const m=txt.match(/window\.PRESET=([\s\S]*?);<\/script>/);
-   if(m){try{data=JSON.parse(m[1]);}catch(e2){}}}
-  if(!data||!data.sections){alert('الملف ده مش ملف عرض بطريقة مرسي');return;}
+   const i=txt.indexOf('window.PRESET=');
+   if(i>=0){const j=txt.indexOf(';</'+'script>',i);
+    try{data=JSON.parse(txt.slice(i+14,j));}catch(e2){}}}
+  if(!data||!data.sections){
+   if(/<html/i.test(txt)){presentHtmlFile(txt,f.name);return;}
+   alert('الملف ده مش ملف عرض');return;}
   try{const arr=JSON.parse(localStorage.getItem('tmLib')||'[]');arr.push(data);
    localStorage.setItem('tmLib',JSON.stringify(arr));}catch(e){}
   startPresent(data);};
  r.readAsText(f);});
+/* any HTML presentation in iframe viewer */
+function presentHtmlFile(htmlText,name){
+ $('builder').style.display='none';$('presentWrap').style.display='flex';
+ ['banner','label','name','imgframe','rows'].forEach(id=>$(id).style.display='none');
+ const layer=$('slideLayer');layer.style.display='block';layer.innerHTML='';
+ const fr=document.createElement('iframe');
+ fr.style.cssText='width:1280px;height:720px;border:none;background:#fff';
+ fr.srcdoc=htmlText;layer.appendChild(fr);
+ $('tbCount').textContent=name||'HTML';
+ pptxSlides=null;fit();}
+$('tbExit').addEventListener('click',()=>{
+ ['banner','label','name','imgframe','rows'].forEach(id=>$(id).style.display='');
+ $('slideLayer').style.display='none';$('slideLayer').innerHTML='';});
 /* ===== PPTX viewer ===== */
 let pptxSlides=null,pptxIdx=0;
 async function presentPptx(file){
