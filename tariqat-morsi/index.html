@@ -93,22 +93,17 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
 #toolbar .sep{width:1px;height:28px;background:rgba(255,255,255,.3);margin:0 4px}
 #toolbar .cnt{color:#fff;font-size:18px;min-width:64px;text-align:center}
 #stageWrap{position:absolute;inset:0;overflow:hidden}
-/* ===== new presentation style: navy + gold ===== */
-#stage{background:radial-gradient(1200px 700px at 80% -10%,#1d2a4d 0,#0b1020 55%)!important;background-image:radial-gradient(1200px 700px at 80% -10%,#1d2a4d 0,#0b1020 55%)!important}
-#margin{display:none}
-#banner{filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
-#strip{display:none}
-#band{height:100%;background:linear-gradient(135deg,#16213f,#0e1526);color:#ffd88a;
- border:2px solid #e8b85a;border-radius:22px;letter-spacing:.5px}
-#clip{display:none}
-#label{background:linear-gradient(135deg,#e8b85a,#c9932f);color:#141b2e;border-radius:16px;
- box-shadow:0 12px 26px rgba(0,0,0,.45)}
-#name{color:#cfd8f5!important}
-#imgframe{background:#101830;border:2px solid #e8b85a;border-radius:20px;
- box-shadow:0 18px 40px rgba(0,0,0,.55)}
-.box{background:rgba(22,33,63,.92)!important;color:#f4f6ff!important;border:1.5px solid rgba(232,184,90,.55);
- border-radius:16px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
-.chip{border-radius:16px;box-shadow:0 12px 26px rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.25)}
+/* ===== Tariqat Morsi style, varied shapes ===== */
+#label{border-radius:999px}
+#imgframe{border-radius:18px}
+.box{border-radius:14px}
+.box.alt{border-radius:999px 14px 999px 14px;border-style:dashed}
+.chip{border-radius:14px}
+.chip.s1{border-radius:999px}
+.chip.s2{border-radius:4px 28px 4px 28px}
+.chip.s3{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);border-radius:0}
+.chip.s4{border-radius:28px 4px 28px 4px}
+#band{border-radius:0 0 26px 26px}
 #pen,#shapes,#clear,#exitBtn,#count{display:none!important}
 .panel{bottom:84px;top:auto;left:50%;transform:translateX(-50%)}
 </style></head><body>
@@ -422,6 +417,11 @@ $('tbExit').addEventListener('click',e=>{e.stopPropagation();
  setZoom(1);erasing=false;window.__erasing=false;if(mode)setMode(mode);syncTb();
  if(document.fullscreenElement)document.exitFullscreen();});
 const _go=go;go=function(n){_go(n);$('tbCount').textContent=(cur+1)+' / '+states.length;};
+document.querySelectorAll('.chip').forEach((c,i)=>c.classList.add('s'+(i%5)));
+document.querySelectorAll('.box').forEach((b,i)=>{if(i%2)b.classList.add('alt');});
+const _buildStates=buildStates;buildStates=function(){_buildStates();
+ document.querySelectorAll('.chip').forEach((c,i)=>c.classList.add('s'+(i%5)));
+ document.querySelectorAll('.box').forEach((b,i)=>{if(i%2)b.classList.add('alt');});};
 /* presentation themes */
 const THEMES=[
  {name:'بنفسجي',band:'#7b2cbf',label:'#00838f',bg:'#dcd2f7',line:'#c4bae2',chips:['#d81159','#9d4edd','#0a9d3c','#4ea8de','#ff7b00','#00838f','#e63946','#7b2cbf']},
