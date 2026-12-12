@@ -106,7 +106,7 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
 #band{border-radius:0 0 26px 26px}
 #pen,#shapes,#clear,#exitBtn,#count{display:none!important}
 .panel{bottom:84px;top:auto;left:50%;transform:translateX(-50%)}
-</style></head><body>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 <div class="wrap" id="builder">
  <div class="banner">طريقة مرسي</div>
  <div class="sub">للعروض التقديمية</div>
@@ -116,8 +116,8 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
    <div class="lib-card" id="libPres1"><div class="t">Infratemporal Fossa</div>
    <div class="s">Definition and Boundaries</div></div>
    <div class="lib-card" id="uploadCard" style="background:#00838f">
-   <div class="t">⬆ رفع عرض</div><div class="s">ملف العرض HTML</div></div>
-   <input type="file" id="uploadInput" accept=".html,.json" style="display:none">
+   <div class="t">⬆ رفع عرض</div><div class="s">HTML أو PowerPoint</div></div>
+   <input type="file" id="uploadInput" accept=".html,.json,.pptx" style="display:none">
   </div>
  </div>
 <div style="display:none"><div class="card"><h3>بيانات العرض</h3>
@@ -170,7 +170,7 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
   <label class="fillrow"><input type="checkbox" id="shapeFill"> تعبئة الشكل</label>
  </div>
  <button id="exitBtn">خروج ✕</button>
- <div id="count"></div>
+ <div id="slideLayer" style="position:absolute;inset:0;display:none;background:#fff"></div><div id="count"></div>
  <div id="toolbar">
   <button id="tbPrev" title="السابق">&#9654;</button>
   <div class="cnt" id="tbCount"></div>
@@ -442,6 +442,7 @@ try{JSON.parse(localStorage.getItem('tmLib')||'[]').forEach((d,i)=>libCard(d,i))
 $('uploadCard').addEventListener('click',()=>$('uploadInput').click());
 $('uploadInput').addEventListener('change',()=>{
  const f=$('uploadInput').files[0];if(!f)return;
+ if(/\.pptx$/i.test(f.name)){presentPptx(f);return;}
  const r=new FileReader();r.onload=()=>{
   let data=null;const txt=r.result;
   try{data=JSON.parse(txt);}catch(e){
@@ -452,6 +453,89 @@ $('uploadInput').addEventListener('change',()=>{
    localStorage.setItem('tmLib',JSON.stringify(arr));}catch(e){}
   startPresent(data);};
  r.readAsText(f);});
+/* ===== PPTX viewer ===== */
+let pptxSlides=null,pptxIdx=0;
+async function presentPptx(file){
+ try{
+  const zip=await JSZip.loadAsync(file);
+  const presXml=await zip.file('ppt/presentation.xml').async('string');
+  const pdoc=new DOMParser().parseFromString(presXml,'text/xml');
+  const sz=pdoc.getElementsByTagName('p:sldSz')[0];
+  const SW=+sz.getAttribute('cx'),SH=+sz.getAttribute('cy');
+  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n))
+   .sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));
+  pptxSlides=[];
+  for(const name of names){
+   const xml=await zip.file(name).async('string');
+   const doc=new DOMParser().parseFromString(xml,'text/xml');
+   let rels={};
+   const relFile=zip.file(name.replace('ppt/slides/','ppt/slides/_rels/')+'.rels');
+   if(relFile){const rdoc=new DOMParser().parseFromString(await relFile.async('string'),'text/xml');
+    [...rdoc.getElementsByTagName('Relationship')].forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'));}
+   const els=[];
+   const shapes=[...doc.getElementsByTagName('p:spTree')[0].children].filter(n=>n.tagName==='p:sp'||n.tagName==='p:pic');
+   for(const sp of shapes){
+    const off=sp.getElementsByTagName('a:off')[0],ext=sp.getElementsByTagName('a:ext')[0];
+    if(!off||!ext)continue;
+    const x=+off.getAttribute('x')/SW*1280,y=+off.getAttribute('y')/SH*720,
+          w=+ext.getAttribute('cx')/SW*1280,h=+ext.getAttribute('cy')/SH*720;
+    const blip=sp.getElementsByTagName('a:blip')[0];
+    if(blip){const rid=blip.getAttribute('r:embed')||blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let target=rels[rid]||'';
+     target=target.replace(/^\.\.\//,'ppt/').replace(/^\//,'');
+     const imgFile=zip.file(target);
+     if(imgFile){const b64=await imgFile.async('base64');
+      const mime=target.endsWith('.png')?'image/png':'image/jpeg';
+      els.push({type:'img',x,y,w,h,src:'data:'+mime+';base64,'+b64});}
+     continue;}
+    const paras=[...sp.getElementsByTagName('a:p')].map(p=>{
+     const runs=[...p.getElementsByTagName('a:r')].map(r=>{
+      const t=r.getElementsByTagName('a:t')[0];
+      const rPr=r.getElementsByTagName('a:rPr')[0];
+      const sz2=rPr&&rPr.getAttribute('sz')?+rPr.getAttribute('sz')/100:24;
+      let clr=rPr?rPr.getElementsByTagName('a:srgbClr')[0]:null;
+      if(!clr){const d=p.getElementsByTagName('a:defRPr')[0];if(d)clr=d.getElementsByTagName('a:srgbClr')[0];}
+      return {text:t?t.textContent:'',size:sz2*720/(SH/12700),
+              color:clr?'#'+clr.getAttribute('val'):'#222',
+              bold:rPr&&rPr.getAttribute('b')==='1'};});
+     const pPr=p.getElementsByTagName('a:pPr')[0];
+     return {runs,align:pPr?pPr.getAttribute('algn'):''};}).filter(r=>r.runs.length);
+    const fill=sp.getElementsByTagName('a:solidFill')[0];
+    const fc=fill?fill.getElementsByTagName('a:srgbClr')[0]:null;
+    els.push({type:'text',x,y,w,h,paras,fill:fc?'#'+fc.getAttribute('val'):''});
+   }
+   pptxSlides.push(els);
+  }
+  if(!pptxSlides.length){alert('ملقتش شرائح في الملف');return;}
+  $('builder').style.display='none';$('presentWrap').style.display='flex';
+  fit();showPptx(0);
+ }catch(e){alert('معرفتش أفتح ملف الباوربوينت: '+e.message);}
+}
+function showPptx(i){pptxIdx=Math.max(0,Math.min(pptxSlides.length-1,i));
+ const layer=$('slideLayer');layer.style.display='block';layer.innerHTML='';
+ ['banner','label','name','imgframe','rows'].forEach(id=>$(id).style.display='none');
+ pptxSlides[pptxIdx].forEach(el=>{
+  const d=document.createElement('div');
+  d.style.cssText='position:absolute;left:'+el.x+'px;top:'+el.y+'px;width:'+el.w+'px;height:'+el.h+'px;overflow:hidden';
+  if(el.type==='img'){const im=document.createElement('img');im.src=el.src;
+   im.style.cssText='width:100%;height:100%;object-fit:contain';d.appendChild(im);}
+  else{if(el.fill)d.style.background=el.fill;el.paras.forEach(pr=>{const runs=pr.runs;const p=document.createElement('div');
+   p.style.textAlign=pr.align==='ctr'?'center':pr.align==='r'?'right':'left';
+   runs.forEach(r=>{const s=document.createElement('span');s.textContent=r.text;
+    s.style.fontSize=r.size+'px';s.style.color=r.color;
+    if(r.bold)s.style.fontWeight='bold';p.appendChild(s);});
+   d.appendChild(p);});}
+  layer.appendChild(d);});
+ $('tbCount').textContent=(pptxIdx+1)+' / '+pptxSlides.length;
+ ctx.clearRect(0,0,1280,720);}
+const _tbNext=$('tbNext'),_tbPrev=$('tbPrev');
+_tbNext.addEventListener('click',()=>{if(pptxSlides)showPptx(pptxIdx+1);});
+_tbPrev.addEventListener('click',()=>{if(pptxSlides)showPptx(pptxIdx-1);});
+$('stage').addEventListener('click',e=>{
+ if(pptxSlides&&!penOn&&!e.target.closest('#toolbar')&&!e.target.closest('.panel'))
+  showPptx(pptxIdx+1);});
+$('tbExit').addEventListener('click',()=>{
+ pptxSlides=null;$('slideLayer').style.display='none';
+ ['banner','label','name','imgframe','rows'].forEach(id=>$(id).style.display='');});
 /* presentation themes */
 const THEMES=[
  {name:'بنفسجي',band:'#7b2cbf',label:'#00838f',bg:'#dcd2f7',line:'#c4bae2',chips:['#d81159','#9d4edd','#0a9d3c','#4ea8de','#ff7b00','#00838f','#e63946','#7b2cbf']},
