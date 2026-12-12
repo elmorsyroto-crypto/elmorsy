@@ -132,6 +132,23 @@ body{padding:0;background:#eef0f6;background-image:none}
  font-size:17px;border-radius:999px}
 @media(max-width:760px){#sidebar{display:none}#main{padding:0 16px 40px}}
 
+
+#editor{position:fixed;inset:0;background:rgba(20,16,40,.6);z-index:200;display:none;
+ align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px}
+#editor .sheet{background:#fff;border-radius:20px;max-width:760px;width:100%;padding:28px}
+#editor h2{font-size:28px;color:#1d2130;margin-bottom:16px}
+#editor label{display:block;font-size:18px;color:#5b3df0;margin:14px 0 5px}
+#editor input[type=text],#editor textarea{width:100%;font-family:inherit;font-size:19px;
+ padding:10px 12px;border:1px solid #dfe3ee;border-radius:12px}
+#editor textarea{min-height:100px;line-height:1.6}
+#editor .sec{border:1px solid #e3e6f0;border-radius:16px;padding:16px;margin-top:18px}
+#editor .row2{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+#editor .btn2{font-family:inherit;font-size:20px;border:none;border-radius:12px;
+ padding:12px 28px;cursor:pointer;color:#fff;background:#5b3df0}
+#editor .btn2.ghost{background:#eef0f6;color:#33384d}
+.editBtn{margin-top:12px;background:#eceafd;color:#5b3df0;border:none;border-radius:999px;
+ padding:5px 20px;font-family:inherit;font-size:16px;cursor:pointer}
+
 #stageWrap{position:absolute;inset:0;overflow:hidden}
 /* ===== Tariqat Morsi style, varied shapes ===== */
 #label{border-radius:999px}
@@ -191,7 +208,7 @@ body{padding:0;background:#eef0f6;background-image:none}
  </div><p class="hint" style="display:none">كل قسم: صورة في المنتصف تشرح عليها، وبعدين تتحرك يمين والنقط تنزل واحدة واحدة على الشمال. النقطة بصيغة: العنوان: الشرح — كل نقطة في سطر.</p>
 </div>
 
-<div id="presentWrap"><div id="stage">
+<div id="editor"><div class="sheet" id="editorSheet"></div></div><div id="presentWrap"><div id="stage">
  <div id="margin"></div>
  <div class="el" id="banner"><div id="strip"></div><div id="band"></div><div id="clip"></div></div>
  <div class="el" id="label"></div>
@@ -604,6 +621,73 @@ $('stage').addEventListener('click',e=>{
 $('tbExit').addEventListener('click',()=>{
  pptxSlides=null;$('slideLayer').style.display='none';
  ['banner','label','name','imgframe','rows'].forEach(id=>$(id).style.display='');});
+
+/* ===== element editor ===== */
+let editData=null,editIdx=null;
+function openEditor(data,idx){editData=JSON.parse(JSON.stringify(data));editIdx=idx;
+ const s=$('editorSheet');s.innerHTML='<h2>تعديل العرض</h2>';
+ const field=(label,val,cb)=>{const l=document.createElement('label');l.textContent=label;
+  const i=document.createElement('input');i.type='text';i.value=val||'';
+  i.addEventListener('input',()=>cb(i.value));s.appendChild(l);s.appendChild(i);};
+ field('عنوان العرض',editData.title,v=>editData.title=v);
+ field('العنوان الفرعي',editData.sub,v=>editData.sub=v);
+ field('الاسم',editData.name,v=>editData.name=v);
+ field('الآيدي',editData.id,v=>editData.id=v);
+ editData.sections.forEach((sec,si)=>{
+  const box=document.createElement('div');box.className='sec';
+  box.innerHTML='<b style="font-size:20px;color:#1d2130">قسم '+(si+1)+'</b>';
+  const l1=document.createElement('label');l1.textContent='اسم القسم';
+  const i1=document.createElement('input');i1.type='text';i1.value=sec.label||'';
+  i1.addEventListener('input',()=>sec.label=i1.value);
+  const l2=document.createElement('label');l2.textContent='النقط (كل نقطة في سطر: العنوان: الشرح)';
+  const t=document.createElement('textarea');
+  t.value=sec.points.map(p=>p[0]+': '+p[1]).join('\n');
+  t.addEventListener('input',()=>{sec.points=t.value.split('\n').map(x=>x.trim()).filter(Boolean)
+   .map(x=>{const i=x.indexOf(':');return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:[x,''];});});
+  const l3=document.createElement('label');l3.textContent='صورة القسم';
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';
+  const thumb=document.createElement('img');
+  thumb.style.cssText='max-width:220px;max-height:140px;display:block;margin-top:8px;border-radius:10px';
+  if(sec.img)thumb.src=sec.img;
+  fi.addEventListener('change',()=>{const f=fi.files[0];if(!f)return;
+   const r=new FileReader();r.onload=()=>{sec.img=r.result;thumb.src=r.result;};
+   r.readAsDataURL(f);});
+  const delSec=document.createElement('button');delSec.textContent='حذف القسم';
+  delSec.className='editBtn';delSec.style.background='#fde4e4';delSec.style.color='#c62828';
+  delSec.addEventListener('click',()=>{editData.sections.splice(si,1);openEditor(editData,editIdx);});
+  box.append(l1,i1,l2,t,l3,fi,thumb,delSec);s.appendChild(box);});
+ const addSec=document.createElement('button');addSec.textContent='+ إضافة قسم';
+ addSec.className='editBtn';
+ addSec.addEventListener('click',()=>{editData.sections.push({label:'قسم جديد',img:'',points:[]});
+  openEditor(editData,editIdx);});
+ s.appendChild(addSec);
+ const row=document.createElement('div');row.className='row2';
+ const save=document.createElement('button');save.className='btn2';save.textContent='حفظ';
+ save.addEventListener('click',()=>{
+  const arr=JSON.parse(localStorage.getItem('tmLib')||'[]');
+  if(editIdx===null||editIdx===undefined)arr.push(editData);else arr[editIdx]=editData;
+  try{localStorage.setItem('tmLib',JSON.stringify(arr));}catch(e){}
+  $('editor').style.display='none';location.reload();});
+ const present=document.createElement('button');present.className='btn2';
+ present.textContent='حفظ وعرض';present.style.background='#00838f';
+ present.addEventListener('click',()=>{$('editor').style.display='none';startPresent(editData);});
+ const cancel=document.createElement('button');cancel.className='btn2 ghost';
+ cancel.textContent='إلغاء';
+ cancel.addEventListener('click',()=>$('editor').style.display='none');
+ row.append(save,present,cancel);s.appendChild(row);
+ $('editor').style.display='flex';}
+function addEditBtn(card,data,idx){const b=document.createElement('button');
+ b.className='editBtn';b.textContent='✎ تعديل';
+ b.addEventListener('click',e=>{e.stopPropagation();openEditor(data,idx);});
+ card.appendChild(document.createElement('br'));card.appendChild(b);}
+addEditBtn($('libPres1'),PRES1,null);
+const _libCard=libCard;libCard=function(data,idx){_libCard(data,idx);
+ const cards=document.querySelectorAll('.lib-card');
+ addEditBtn(cards[cards.length-1],data,idx);};
+try{JSON.parse(localStorage.getItem('tmLib')||'[]').forEach((d,i)=>{
+ const cards=document.querySelectorAll('.lib-card');
+ if(cards[i+1])addEditBtn(cards[i+1],d,i);});}catch(e){}
+
 /* presentation themes */
 const THEMES=[
  {name:'بنفسجي',band:'#7b2cbf',label:'#00838f',bg:'#dcd2f7',line:'#c4bae2',chips:['#d81159','#9d4edd','#0a9d3c','#4ea8de','#ff7b00','#00838f','#e63946','#7b2cbf']},
