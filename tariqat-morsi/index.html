@@ -405,6 +405,10 @@ $('tbExit').addEventListener('click',e=>{e.stopPropagation();
  setZoom(1);erasing=false;if(mode)setMode(mode);syncTb();
  if(document.fullscreenElement)document.exitFullscreen();});
 const _go=go;go=function(n){_go(n);$('tbCount').textContent=(cur+1)+' / '+states.length;};
+/* panels hide once drawing starts */
+cv.addEventListener('pointerdown',()=>{
+ $('penPanel').classList.remove('open');
+ $('shapePanel').classList.remove('open');});
 /* eraser + pan on canvas/stage */
 cv.addEventListener('pointermove',e=>{if(!erasing||!drawing)return;const p=pos(e);
  ctx.save();ctx.globalCompositeOperation='destination-out';
