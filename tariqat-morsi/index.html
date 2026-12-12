@@ -92,6 +92,46 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
 #toolbar button.on{background:#e63946}
 #toolbar .sep{width:1px;height:28px;background:rgba(255,255,255,.3);margin:0 4px}
 #toolbar .cnt{color:#fff;font-size:18px;min-width:64px;text-align:center}
+
+/* ===== dashboard home ===== */
+body{padding:0;background:#eef0f6;background-image:none}
+#builder{max-width:none;margin:0;display:flex;min-height:100vh}
+#sidebar{width:250px;flex:none;background:#f7f8fc;border-left:1px solid #e3e6f0;padding:26px 18px;
+ position:sticky;top:0;height:100vh}
+#sidebar .logo{font-size:30px;color:#5b3df0;display:flex;align-items:center;gap:10px;margin-bottom:34px}
+#sidebar .logo .ic{width:40px;height:40px;border:3px solid #5b3df0;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;font-size:22px}
+#sidebar a{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;
+ color:#33384d;text-decoration:none;font-size:20px;margin-bottom:6px;cursor:pointer}
+#sidebar a:hover{background:#eceafd}
+#sidebar a.on{background:#5b3df0;color:#fff}
+#main{flex:1;padding:0 34px 50px;min-width:0}
+#topbar{display:flex;align-items:center;gap:20px;padding:24px 0 20px;border-bottom:1px solid #e3e6f0}
+#topbar h1{font-size:34px;color:#1d2130;flex:none}
+#search{flex:1;max-width:420px;margin-inline-start:auto;position:relative}
+#search input{width:100%;padding:12px 44px 12px 16px;border:1px solid #dfe3ee;border-radius:12px;
+ font-family:inherit;font-size:18px;background:#fff}
+#search span{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:#8a90a6}
+#avatar{width:46px;height:46px;border-radius:50%;background:#5b3df0;color:#fff;flex:none;
+ display:flex;align-items:center;justify-content:center;font-size:22px}
+#dropzone{margin-top:30px;border:2px dashed #cfd4e6;border-radius:20px;background:#fff;
+ padding:64px 20px;text-align:center;cursor:pointer;transition:.2s}
+#dropzone:hover,#dropzone.over{border-color:#5b3df0;background:#f4f1ff}
+#dropzone .cloud{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:#f0f1f7;
+ display:flex;align-items:center;justify-content:center;font-size:40px;color:#33384d}
+#dropzone .big{font-size:26px;color:#1d2130}
+#dropzone .big b{color:#5b3df0}
+#dropzone .small{color:#8a90a6;font-size:18px;margin-top:8px}
+#libTitle{font-size:26px;color:#1d2130;margin:36px 0 18px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.lib-card{background:#fff;border:1px solid #e3e6f0;border-radius:18px;box-shadow:0 6px 20px rgba(30,30,70,.06);
+ padding:28px 20px;cursor:pointer;text-align:center;color:#1d2130}
+.lib-card:hover{border-color:#5b3df0}
+.lib-card .t{font-size:26px;line-height:1.25}
+.lib-card .s{background:#eceafd;color:#5b3df0;display:inline-block;padding:4px 18px;margin-top:14px;
+ font-size:17px;border-radius:999px}
+@media(max-width:760px){#sidebar{display:none}#main{padding:0 16px 40px}}
+
 #stageWrap{position:absolute;inset:0;overflow:hidden}
 /* ===== Tariqat Morsi style, varied shapes ===== */
 #label{border-radius:999px}
@@ -108,18 +148,32 @@ body.ready .el{transition:all 1.15s cubic-bezier(.45,.05,.25,1)}
 .panel{bottom:84px;top:auto;left:50%;transform:translateX(-50%)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
 <div class="wrap" id="builder">
- <div class="banner">طريقة مرسي</div>
- <div class="sub">للعروض التقديمية</div>
+ <div class="banner" style="display:none">طريقة مرسي</div>
+ <div class="sub" style="display:none">للعروض التقديمية</div>
  
- <div class="card"><h3>عروضي</h3>
-  <div class="lib-grid">
-   <div class="lib-card" id="libPres1"><div class="t">Infratemporal Fossa</div>
-   <div class="s">Definition and Boundaries</div></div>
-   <div class="lib-card" id="uploadCard" style="background:#00838f">
-   <div class="t">⬆ رفع عرض</div><div class="s">HTML أو PowerPoint</div></div>
-   <input type="file" id="uploadInput" accept=".html,.json,.pptx" style="display:none">
-  </div>
+<div id="sidebar">
+ <div class="logo"><span class="ic">▦</span>طريقة مرسي</div>
+ <a class="on" id="navLib">🏠 عروضي</a>
+ <a id="navUpload">⬆ رفع عرض</a>
+ <a id="navRecent">🕘 الأخيرة</a>
+ <a id="navSettings">⚙ الإعدادات</a>
+</div>
+<div id="main">
+ <div id="topbar"><h1>عروضي التقديمية</h1>
+  <div id="search"><span>🔍</span><input id="searchInput" placeholder="ابحث عن عرض..."></div>
+  <div id="avatar">م</div></div>
+ <div id="dropzone">
+  <div class="cloud">☁⬇</div>
+  <div class="big"><b>اضغط للرفع</b> أو اسحب الملف هنا</div>
+  <div class="small">يدعم ملفات HTML و PowerPoint ‏(PPTX)</div>
  </div>
+ <div id="libTitle">مكتبة العروض</div>
+ <div class="lib-grid">
+  <div class="lib-card" id="libPres1"><div class="t">Infratemporal Fossa</div>
+  <div class="s">Definition and Boundaries</div></div>
+ </div>
+ <input type="file" id="uploadInput" accept=".html,.json,.pptx" style="display:none">
+</div>
 <div style="display:none"><div class="card"><h3>بيانات العرض</h3>
   <div class="grid">
    <div><label>عنوان العرض</label><input type="text" id="fTitle" placeholder="Infratemporal Fossa"></div>
@@ -439,7 +493,21 @@ function libCard(data,idx){const d=document.createElement('div');d.className='li
   d.appendChild(document.createElement('br'));d.appendChild(del);}
  document.querySelector('.lib-grid').appendChild(d);}
 try{JSON.parse(localStorage.getItem('tmLib')||'[]').forEach((d,i)=>libCard(d,i));}catch(e){}
-$('uploadCard').addEventListener('click',()=>$('uploadInput').click());
+$('dropzone').addEventListener('click',()=>$('uploadInput').click());
+$('navUpload').addEventListener('click',()=>$('uploadInput').click());
+$('navLib').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+$('navRecent').addEventListener('click',()=>$('libTitle').scrollIntoView({behavior:'smooth'}));
+$('navSettings').addEventListener('click',()=>alert('الإعدادات: ألوان العرض والأدوات من شريط الأدوات أثناء العرض'));
+['dragover','dragenter'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{
+ e.preventDefault();$('dropzone').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('dropzone').addEventListener(ev,e=>{
+ e.preventDefault();$('dropzone').classList.remove('over');}));
+$('dropzone').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;
+ const dt=new DataTransfer();dt.items.add(f);$('uploadInput').files=dt.files;
+ $('uploadInput').dispatchEvent(new Event('change'));});
+$('searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();
+ document.querySelectorAll('.lib-card').forEach(c=>{
+  c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';});});
 $('uploadInput').addEventListener('change',()=>{
  const f=$('uploadInput').files[0];if(!f)return;
  if(/\.pptx$/i.test(f.name)){presentPptx(f);return;}
