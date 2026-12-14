@@ -4,7 +4,7 @@
    cache-first (their names change every build); fonts stale-while-revalidate.
    The library itself lives in IndexedDB/localStorage, so saved presentations
    open offline once the shell is cached. */
-const CACHE = 'elmorsy-v1'
+const CACHE = 'elmorsy-v2'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './favicon.svg']
 
 self.addEventListener('install', (e) => {
