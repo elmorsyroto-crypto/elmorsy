@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.elmorsy.app",
+    "sha256_cert_fingerprints": [
+      "03:AB:EF:00:64:72:67:77:11:92:30:97:DC:67:CA:A7:CE:DE:0C:9B:A8:45:4C:07:AB:7E:D1:62:BD:F9:F6:FD"
+    ]
+  }
+}]
