@@ -18,7 +18,7 @@
    - Fonts stay stale-while-revalidate (they don't change per deploy).
    The library itself lives in IndexedDB/localStorage. */
 const sw = self;
-const CACHE = 'elmorsy-v3-20261222';
+const CACHE = 'elmorsy-v4-20261222-web';
 // No './' and no './index.html' here on purpose: the shell HTML is never
 // cached, so it can never go stale.
 const SHELL = ['./manifest.webmanifest', './icon.svg', './favicon.svg'];

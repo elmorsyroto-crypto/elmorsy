@@ -1,0 +1,1 @@
+function e(e){return new Worker(new URL(`pdf.worker.min-c_Um_kQT.js`,import.meta.url).href,{name:e?.name})}export{e as default};
